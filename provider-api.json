@@ -77,6 +77,14 @@
     },
     "DisableHolviConnectionResp": {
       "properties": {
+        "AuthorizationUrl": {
+          "description": "api only, in the PUT reply that starts consent: open it in the customer's browser to approve at Holvi.",
+          "type": "string"
+        },
+        "Channel": {
+          "description": "sftp or api",
+          "type": "string"
+        },
         "Created": {
           "description": "UTC enrollment time. SSH keys have no expiry; Holvi keeps a registered key until it is revoked.",
           "type": "string"
@@ -111,6 +119,10 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "Status": {
+          "description": "api only: pending, connected or reauthorization_required",
+          "type": "string"
         },
         "Version": {
           "type": "string"
@@ -186,20 +198,34 @@
     "EnrollHolviConnectionReq": {
       "additionalProperties": false,
       "properties": {
+        "Channel": {
+          "description": "sftp (default) or api (Holvi REST API with OAuth consent).",
+          "enum": [
+            "sftp",
+            "api"
+          ],
+          "type": "string"
+        },
         "SftpUser": {
-          "description": "Holvi-assigned SFTP login (<client id><client number>).",
+          "description": "Holvi-assigned SFTP login (<client id><client number>); required for sftp.",
           "maxLength": 64,
           "minLength": 1,
           "type": "string"
         }
       },
-      "required": [
-        "SftpUser"
-      ],
+      "required": [],
       "type": "object"
     },
     "EnrollHolviConnectionResp": {
       "properties": {
+        "AuthorizationUrl": {
+          "description": "api only, in the PUT reply that starts consent: open it in the customer's browser to approve at Holvi.",
+          "type": "string"
+        },
+        "Channel": {
+          "description": "sftp or api",
+          "type": "string"
+        },
         "Created": {
           "description": "UTC enrollment time. SSH keys have no expiry; Holvi keeps a registered key until it is revoked.",
           "type": "string"
@@ -235,6 +261,10 @@
           },
           "type": "array"
         },
+        "Status": {
+          "description": "api only: pending, connected or reauthorization_required",
+          "type": "string"
+        },
         "Version": {
           "type": "string"
         }
@@ -252,13 +282,13 @@
       "additionalProperties": false,
       "properties": {
         "CompanyUuid": {
-          "description": "Write-only Maventa credential. Environment must match the deployment: stage on test, production on production RC.",
+          "description": "Exact UUID of the Maventa company this account is authorized to read.",
           "maxLength": 1024,
           "minLength": 1,
           "type": "string"
         },
         "Environment": {
-          "description": "Write-only Maventa credential. Environment must match the deployment: stage on test, production on production RC.",
+          "description": "Use production on production V2/RC, or stage on the ISECure test API.",
           "enum": [
             "stage",
             "production"
@@ -268,13 +298,13 @@
           "type": "string"
         },
         "UserApiKey": {
-          "description": "Write-only Maventa credential. Environment must match the deployment: stage on test, production on production RC.",
+          "description": "Customer/integrator-authorized Maventa user API key. Secret; never returned.",
           "maxLength": 1024,
           "minLength": 1,
           "type": "string"
         },
         "VendorApiKey": {
-          "description": "Write-only Maventa credential. Environment must match the deployment: stage on test, production on production RC.",
+          "description": "Integrator-supplied Maventa vendor API key under its provider authorization. ISECure does not issue this key. Secret; never returned.",
           "maxLength": 1024,
           "minLength": 1,
           "type": "string"
@@ -321,13 +351,13 @@
       "additionalProperties": false,
       "properties": {
         "ClientId": {
-          "description": "Write-only accounting key or exact recipient/ledger scope; never a payment or subscription key.",
+          "description": "Provider-issued accounting/reporting client ID; not a bank WS user ID.",
           "maxLength": 1024,
           "minLength": 1,
           "type": "string"
         },
         "ClientSecret": {
-          "description": "Write-only accounting key or exact recipient/ledger scope; never a payment or subscription key.",
+          "description": "Matching accounting/reporting client secret supplied by the authorized customer/integrator. Not a payment/subscription key. Secret; never returned.",
           "maxLength": 1024,
           "minLength": 1,
           "type": "string"
@@ -337,7 +367,7 @@
           "type": "integer"
         },
         "Environment": {
-          "description": "Write-only accounting key or exact recipient/ledger scope; never a payment or subscription key.",
+          "description": "Required value production. The MobilePay Report API is production-only, including through the ISECure test API.",
           "enum": [
             "production"
           ],
@@ -430,6 +460,14 @@
     },
     "GetHolviConnectionResp": {
       "properties": {
+        "AuthorizationUrl": {
+          "description": "api only, in the PUT reply that starts consent: open it in the customer's browser to approve at Holvi.",
+          "type": "string"
+        },
+        "Channel": {
+          "description": "sftp or api",
+          "type": "string"
+        },
         "Created": {
           "description": "UTC enrollment time. SSH keys have no expiry; Holvi keeps a registered key until it is revoked.",
           "type": "string"
@@ -464,6 +502,10 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "Status": {
+          "description": "api only: pending, connected or reauthorization_required",
+          "type": "string"
         },
         "Version": {
           "type": "string"
@@ -535,11 +577,28 @@
         "Version"
       ],
       "type": "object"
+    },
+    "Response": {
+      "properties": {
+        "ResponseCode": {
+          "description": "Two digit response code in string format",
+          "type": "string"
+        },
+        "ResponseText": {
+          "description": "Human readable response text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ResponseCode",
+        "ResponseText"
+      ],
+      "type": "object"
     }
   },
   "host": "ws-api.test.isecure.fi",
   "info": {
-    "description": "Credential-provider operations available on the test API and the separately admitted production release candidate. Live production availability requires separate promotion. File listing, download and compatible enrollment use the existing File Exchange operations. The Holvi SFTP connection operations are prepared for the test API and are available only after the separately authorized holvi deployment.",
+    "description": "Maventa and MobilePay operations are available on production V2 and the test API for explicitly entitled accounts using their own authorized provider credentials. ISECure does not create partner credentials. File listing, download and compatible enrollment use the existing File Exchange operations. The Holvi SFTP connection operations are prepared for the test API and are available only after the separately authorized holvi deployment.",
     "title": "ISECure provider connection API",
     "version": "1.0.0"
   },
@@ -671,7 +730,7 @@
     },
     "/providers/holvi/connection": {
       "delete": {
-        "description": "Admin-only Holvi SFTP connection. The server generates the Ed25519 key, stores it KMS-encrypted and returns only the OpenSSH public key to register with Holvi. PUT and DELETE require If-Match with the current Version (absent for a new connection); a stale version is refused. Rotate the key by DELETE then PUT. SourceAddresses lists the fixed public IPv4 addresses for Holvi's allow-list; the key is also listed in ListCerts SftpKeys.",
+        "description": "Admin-only Holvi connection over SFTP (Channel sftp: the server generates the Ed25519 key, stores it KMS-encrypted and returns only the OpenSSH public key to register with Holvi) or the Holvi REST API (Channel api: PUT returns AuthorizationUrl for the customer to approve at Holvi; Holvi redirects to the OAuth callback and Status becomes connected; tokens are stored KMS-encrypted and never returned; reauthorization_required means consent again). PUT and DELETE require If-Match with the current Version (absent for a new connection); a stale version is refused. Rotate the key by DELETE then PUT. SourceAddresses lists the fixed public IPv4 addresses for Holvi's allow-list; the key is also listed in ListCerts SftpKeys.",
         "operationId": "DisableHolviConnection",
         "parameters": [
           {
@@ -801,7 +860,7 @@
         ]
       },
       "get": {
-        "description": "Admin-only Holvi SFTP connection. The server generates the Ed25519 key, stores it KMS-encrypted and returns only the OpenSSH public key to register with Holvi. PUT and DELETE require If-Match with the current Version (absent for a new connection); a stale version is refused. Rotate the key by DELETE then PUT. SourceAddresses lists the fixed public IPv4 addresses for Holvi's allow-list; the key is also listed in ListCerts SftpKeys.",
+        "description": "Admin-only Holvi connection over SFTP (Channel sftp: the server generates the Ed25519 key, stores it KMS-encrypted and returns only the OpenSSH public key to register with Holvi) or the Holvi REST API (Channel api: PUT returns AuthorizationUrl for the customer to approve at Holvi; Holvi redirects to the OAuth callback and Status becomes connected; tokens are stored KMS-encrypted and never returned; reauthorization_required means consent again). PUT and DELETE require If-Match with the current Version (absent for a new connection); a stale version is refused. Rotate the key by DELETE then PUT. SourceAddresses lists the fixed public IPv4 addresses for Holvi's allow-list; the key is also listed in ListCerts SftpKeys.",
         "operationId": "GetHolviConnection",
         "parameters": [
           {
@@ -927,7 +986,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Admin-only Holvi SFTP connection. The server generates the Ed25519 key, stores it KMS-encrypted and returns only the OpenSSH public key to register with Holvi. PUT and DELETE require If-Match with the current Version (absent for a new connection); a stale version is refused. Rotate the key by DELETE then PUT. SourceAddresses lists the fixed public IPv4 addresses for Holvi's allow-list; the key is also listed in ListCerts SftpKeys.",
+        "description": "Admin-only Holvi connection over SFTP (Channel sftp: the server generates the Ed25519 key, stores it KMS-encrypted and returns only the OpenSSH public key to register with Holvi) or the Holvi REST API (Channel api: PUT returns AuthorizationUrl for the customer to approve at Holvi; Holvi redirects to the OAuth callback and Status becomes connected; tokens are stored KMS-encrypted and never returned; reauthorization_required means consent again). PUT and DELETE require If-Match with the current Version (absent for a new connection); a stale version is refused. Rotate the key by DELETE then PUT. SourceAddresses lists the fixed public IPv4 addresses for Holvi's allow-list; the key is also listed in ListCerts SftpKeys.",
         "operationId": "EnrollHolviConnection",
         "parameters": [
           {
@@ -945,7 +1004,7 @@
             "type": "string"
           },
           {
-            "description": "JSON object with SftpUser, the login Holvi assigned: 1-64 ASCII letters, digits, '.', '_' or '-', starting with a letter or digit. No key material is sent; the server generates the key.",
+            "description": "JSON object. Channel sftp (default) needs SftpUser, the login Holvi assigned: 1-64 ASCII letters, digits, '.', '_' or '-', starting with a letter or digit; no key material is sent, the server generates the key. Channel api starts Holvi OAuth consent and needs no other field.",
             "in": "body",
             "name": "EnrollHolviConnectionReq",
             "required": true,
@@ -1066,9 +1125,107 @@
         ]
       }
     },
+    "/providers/holvi/oauth/callback": {
+      "get": {
+        "description": "Holvi's OAuth redirect target (unauthenticated; registered with Holvi). Completes a consent started with EnrollHolviConnection Channel api exactly once and answers a static HTML page; it never returns tokens or account details.",
+        "operationId": "HolviOAuthCallback",
+        "parameters": [
+          {
+            "description": "Single-use state from the authorisation request.",
+            "in": "query",
+            "name": "state",
+            "type": "string"
+          },
+          {
+            "description": "Authorisation code when the customer approved.",
+            "in": "query",
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "description": "access_denied when the customer declined.",
+            "in": "query",
+            "name": "error",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation successfully processed. See response.",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Cache-Control": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/Response"
+            }
+          },
+          "400": {
+            "description": "Request validation error",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Cache-Control": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Unexpected error occurred",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "type": "string"
+              },
+              "Cache-Control": {
+                "type": "string"
+              }
+            },
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "HolviOAuthCallback",
+        "tags": [
+          "Files"
+        ],
+        "x-code-samples": [
+          {
+            "lang": "cURL",
+            "source": ""
+          },
+          {
+            "lang": "PHP",
+            "source": ""
+          },
+          {
+            "lang": "C#",
+            "source": ""
+          },
+          {
+            "lang": "Javascript",
+            "source": ""
+          }
+        ]
+      }
+    },
     "/providers/maventa/check": {
       "get": {
-        "description": "Isolated test/production RC live account readiness check through the native Maventa SDK. No invoice send or configuration mutation.",
+        "description": "Production V2 and test live account readiness check through the native Maventa SDK. No invoice send or configuration mutation.",
         "operationId": "CheckMaventaConnection",
         "parameters": [
           {
@@ -1456,7 +1613,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Admin-only account and tenant scoped credential resource. Credentials are never returned. PUT validates provider access before a version-conditional DynamoDB/KMS write. DELETE removes active ciphertext and retains a revision. PUT and DELETE require If-Match and Idempotency-Key.",
+        "description": "Set up or replace the account-owned Maventa connection using existing provider credentials. This does not enroll or issue a bank certificate. Admin-only account and tenant scoped credential resource. Credentials are never returned. PUT validates provider access before a version-conditional DynamoDB/KMS write. DELETE removes active ciphertext and retains a revision. PUT and DELETE require If-Match and Idempotency-Key. Supply customer/integrator-owned, provider-authorized credentials. ISECure does not create partner credentials or supply shared provider keys. Admin session and configuration.write entitlement required.",
         "operationId": "EnrollMaventaConnection",
         "parameters": [
           {
@@ -1604,7 +1761,7 @@
     },
     "/providers/mobilepay/check": {
       "get": {
-        "description": "Isolated test/production RC MobilePay read-only Report API adapter. Provider environment is production. Requires an enrolled connection and integration.mobilepay entitlement; no durable report or download state.",
+        "description": "Production V2 and test MobilePay read-only Report API adapter. Provider environment is production. Requires an enrolled connection and integration.mobilepay entitlement; no durable report or download state.",
         "operationId": "CheckMobilePayConnection",
         "parameters": [
           {
@@ -1992,7 +2149,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Admin-only account and tenant scoped credential resource. Credentials are never returned. PUT validates provider access before a version-conditional DynamoDB/KMS write. DELETE removes active ciphertext and retains a revision. PUT and DELETE require If-Match and Idempotency-Key.",
+        "description": "Set up or replace the account-owned MobilePay connection using existing provider credentials. This does not enroll or issue a bank certificate. Admin-only account and tenant scoped credential resource. Credentials are never returned. PUT validates provider access before a version-conditional DynamoDB/KMS write. DELETE removes active ciphertext and retains a revision. PUT and DELETE require If-Match and Idempotency-Key. Supply customer/integrator-owned, provider-authorized credentials. ISECure does not create partner credentials or supply shared provider keys. Admin session and configuration.write entitlement required.",
         "operationId": "EnrollMobilePayConnection",
         "parameters": [
           {

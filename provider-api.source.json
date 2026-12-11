@@ -2,5 +2,6 @@
   "schemaVersion": 1,
   "repository": "aws",
   "source": "ws-channel-api/provider-api.json",
-  "sha256": "56670164b4b175a3149641e9fb2315f5bc648365f424f4f083a78088960da693"
+  "revision": "a1f673c3e3bd5ebac5f1c34e2da1d700d90127e2",
+  "sha256": "b2060432b5c31eb578c9378828bbb73cbf95c4aa34768a3adf410e0b4fef6331"
 }

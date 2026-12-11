@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/isecurefi/aws",
+  "revision": "a1f673c3e3bd5ebac5f1c34e2da1d700d90127e2",
+  "sourceFiles": {
+    "config.json": "cf743774608742dda428b909f2ffc86fd51b9ae3f516ae8c86cc9d5a75e11d27",
+    "__wsapi.json.tmpl": "c581e000cce886a794fe9522aa2df36c3db2a56b8ca2866fa2b00f53844805e6",
+    "render.py": "b0fa390a611f70e44dbf2d1b6f3e45d4c2d16089db825c768169d700ab34c304"
+  },
+  "guideSha256": "fd33fd1e198facdec06fbaf2d6357c3aef4cd8e69238e79d544f669698144153",
+  "productionV2Deployment": "lyqcfc",
+  "verifiedAt": "2026-12-11",
+  "providerVersions": {
+    "maventa": "5",
+    "mobilepay": "5"
+  },
+  "operations": 14
+}

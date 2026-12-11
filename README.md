@@ -46,9 +46,9 @@ account-lifecycle, provider or transfer contracts below.
 ## Credential-provider companion contract
 
 [`provider-api.json`](provider-api.json) describes Maventa and MobilePay readiness and
-connection administration on the test API and separately admitted production release
-candidate, and Holvi connection administration on the test API. These operations are not yet
-promoted to live production. Discovery in the main specification reports an enrollment, not
+connection administration on production V2 and the test API, and Holvi connection administration
+on the separately enabled test API. Maventa/MobilePay production routes were verified on
+11 December 2026; Holvi production availability is unchanged. Discovery in the main specification reports an enrollment, not
 readiness or subscription authority.
 
 The companion adds GET `/providers/{provider}/check` and GET/PUT/DELETE
@@ -57,7 +57,7 @@ Readiness returns Ready and Environment. Admin metadata returns Enrolled, Enviro
 and Version, never credential values. PUT/DELETE require If-Match and Idempotency-Key;
 retain exact input/version/key after an uncertain outcome. The server enforces the
 signed-in account, tenant, role, provider subscription and deployment environment.
-Maventa accepts Stage credentials on test and production credentials on production RC;
+Maventa accepts Stage credentials on test and production credentials on production V2 and RC;
 MobilePay uses production reporting credentials only when explicitly enrolled.
 
 File listing, downloads and compatible enrollment reuse the main API operations.
@@ -81,7 +81,10 @@ The backend's `config.json` and `__wsapi.json.tmpl` remain authoritative.
 `scripts/export-provider-contract.py` in that repository generates the companion and
 checks deterministic drift with `--check`. `provider-api.source.json` records its owning
 path and SHA-256, identical to the SDK's vendored companion. Update these files only
-from the reviewed backend export. The main production specification is unchanged.
+from the reviewed backend export. The main production specification includes the 14 supported Maventa/MobilePay operations.
+See [provider setup](provider-guide.md): these connections store customer-owned API credentials,
+not bank certificates. ISECure does not create partner credentials. `provider-v2.source.json`
+records the exact backend source and verified production deployment.
 
 
 ## Unreleased account lifecycle update (2.18.0)
