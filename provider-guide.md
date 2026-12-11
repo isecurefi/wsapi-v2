@@ -7,7 +7,7 @@ provider files.
 
 ### Provider setup is not bank certificate enrollment
 
-| | Bank WebServices enrollment | Maventa / MobilePay connection |
+| Setup | Bank certificate | Provider connection |
 | --- | --- | --- |
 | What you supply | Bank-issued enrollment information | Existing provider API credentials and authorized company/ledger scope |
 | Recommended endpoint | `POST /certs/{Bank}` | `PUT /providers/{provider}/connection` |

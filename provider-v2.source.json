@@ -6,7 +6,7 @@
     "__wsapi.json.tmpl": "c581e000cce886a794fe9522aa2df36c3db2a56b8ca2866fa2b00f53844805e6",
     "render.py": "b0fa390a611f70e44dbf2d1b6f3e45d4c2d16089db825c768169d700ab34c304"
   },
-  "guideSha256": "fd33fd1e198facdec06fbaf2d6357c3aef4cd8e69238e79d544f669698144153",
+  "guideSha256": "64387d1a1ae5188e2a236e2d5425ceae5793b8b28e583db5821fe57f2fab4de0",
   "productionV2Deployment": "lyqcfc",
   "verifiedAt": "2026-12-11",
   "providerVersions": {
